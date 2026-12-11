@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10090b">
+<title>Lua Flix — Filmes, séries e novelinhas</title>
+<style>
+:root{--bg:#10090b;--panel:#1b1013;--red:#e50924;--red2:#ff3048;--text:#fff;--muted:#bbaeb1}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif}
+header{height:72px;display:flex;align-items:center;justify-content:space-between;padding:0 5%;background:linear-gradient(180deg,#090608,rgba(9,6,8,.88));position:sticky;top:0;z-index:10;border-bottom:1px solid #ffffff12}
+.logo{font-size:27px;font-weight:900;letter-spacing:-1px;color:#fff}.logo span{color:var(--red)}
+nav{display:flex;gap:22px}nav a{color:#eee;text-decoration:none;font-size:14px}nav a:hover{color:var(--red2)}
+.actions{display:flex;gap:10px;align-items:center}.search{background:#24171b;border:1px solid #493037;border-radius:22px;padding:10px 14px;color:white;width:180px}
+.btn{border:0;border-radius:6px;padding:11px 17px;font-weight:700;cursor:pointer}.primary{background:var(--red);color:white}.primary:hover{background:#ff233e}.secondary{background:#ffffff18;color:white;border:1px solid #ffffff30}
+.hero{min-height:470px;padding:75px 7% 55px;display:flex;align-items:center;background:linear-gradient(90deg,#10090b 0%,rgba(16,9,11,.94) 35%,rgba(16,9,11,.28) 100%),linear-gradient(0deg,#10090b 0%,transparent 45%),url('https://images.unsplash.com/photo-1489599849927-2ee91 artículo?auto=format&fit=crop&w=1800&q=80');background-size:cover;background-position:center}
+.hero-content{max-width:560px}.eyebrow{color:#ff5265;text-transform:uppercase;font-weight:800;letter-spacing:2px;font-size:12px}.hero h1{font-size:clamp(38px,6vw,68px);line-height:.98;margin:13px 0}.hero p{color:#e0d6d8;line-height:1.6;max-width:500px}.hero-buttons{display:flex;gap:10px;margin-top:24px}
+main{padding:0 5% 70px}.section{margin-top:38px}.section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.section h2{font-size:21px;margin:0}.section-head small{color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}.card{background:var(--panel);border-radius:9px;overflow:hidden;cursor:pointer;transition:.2s;border:1px solid #ffffff0b}.card:hover{transform:translateY(-5px);border-color:#e5092477}.poster{width:100%;aspect-ratio:2/3;object-fit:cover;display:block;background:#2a171d}.card-info{padding:11px}.card-title{font-weight:700;font-size:14px}.meta{font-size:12px;color:var(--muted);margin-top:6px}
+.empty{border:1px dashed #59313a;border-radius:10px;padding:25px;color:var(--muted);text-align:center;grid-column:1/-1}
+footer{border-top:1px solid #ffffff16;padding:28px 5%;color:var(--muted);font-size:12px;line-height:1.6}
+.modal{display:none;position:fixed;inset:0;background:#000c;z-index:30;align-items:center;justify-content:center;padding:18px}.modal.show{display:flex}.dialog{background:#1b1013;border:1px solid #5a3039;border-radius:12px;padding:24px;max-width:460px;width:100%;position:relative}.close{position:absolute;right:15px;top:12px;background:none;color:white;border:0;font-size:25px;cursor:pointer}.dialog h2{margin-top:0}.dialog p{color:var(--muted);line-height:1.5}.dialog input{width:100%;padding:12px;border-radius:6px;background:#10090b;border:1px solid #59313a;color:white;margin:7px 0 14px}
+.promo-box{background:linear-gradient(135deg,#321019,#160b0e);border:1px solid #8d2638;border-radius:10px;padding:20px}.promo-box h2{margin:12px 0 8px}.promo-box p{color:#e5d7da;line-height:1.55}.plan-option{background:#10090b;border:1px solid #59313a;border-radius:8px;padding:13px;margin:12px 0}.plan-option h2{margin:8px 0;font-size:22px}.plan-option h2 small{font-size:12px;color:var(--muted);font-weight:400}.plan-option p,.payment-note{font-size:12px;color:var(--muted)}.plan-option .btn{width:100%}.pill{display:inline-block;background:#3a141d;color:#ff8794;padding:5px 9px;border-radius:20px;font-size:11px;font-weight:bold}
+@media(max-width:900px){.cards{grid-template-columns:repeat(3,1fr)}nav{gap:12px}.search{width:135px}}
+@media(max-width:620px){header{height:auto;min-height:64px;flex-wrap:wrap;padding:13px 4%;gap:12px}.logo{font-size:23px}nav{order:3;width:100%;overflow:auto;padding:4px 0 2px}nav a{white-space:nowrap}.search{width:125px}.hero{min-height:400px;padding:55px 6%}.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}main{padding-left:4%;padding-right:4%}.hero p{font-size:14px}}
+
+.admin-wrap{background:#180e11;border:1px solid #4b252e;border-radius:12px;padding:20px}
+.admin-top{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;flex-wrap:wrap}
+.admin-top h2{margin:10px 0 5px}.admin-top p{color:var(--muted);margin:0;font-size:13px}
+.admin-stats{display:flex;gap:10px;flex-wrap:wrap}.admin-stats div{background:#10090b;border:1px solid #48232c;border-radius:8px;padding:12px;min-width:105px}.admin-stats b{display:block;font-size:22px;color:#ff5368}.admin-stats small{font-size:11px;color:var(--muted)}
+.admin-grid{display:grid;grid-template-columns:minmax(230px, .85fr) minmax(260px,1.15fr);gap:18px;margin-top:22px}
+.admin-form,.admin-list{background:#10090b;border:1px solid #3e2027;border-radius:9px;padding:16px}
+.admin-form h3,.admin-list h3{margin:0 0 14px;font-size:16px}
+.admin-form label{display:block;font-size:12px;color:#e8dadd;margin:10px 0}
+.admin-form input,.admin-form select,.admin-form textarea{display:block;width:100%;margin-top:6px;background:#24171b;border:1px solid #56303a;color:white;border-radius:6px;padding:10px;font:inherit;font-size:13px}
+.admin-form textarea{resize:vertical}.admin-form button{width:100%;margin-top:8px}
+.admin-hint,.admin-notice{font-size:11px;color:var(--muted);line-height:1.5}
+.admin-row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #ffffff16;font-size:13px}.admin-row:last-child{border:0}.admin-row small{display:block;color:var(--muted);margin-top:4px}
+.admin-row button{background:none;border:1px solid #6d2c39;color:#ff9aa7;border-radius:5px;padding:5px 8px;cursor:pointer;align-self:center}
+.admin-notice{margin-top:16px;background:#24171b;border-left:3px solid var(--red);padding:12px;border-radius:5px}
+@media(max-width:680px){.admin-grid{grid-template-columns:1fr}.admin-stats{width:100%}.admin-stats div{flex:1;min-width:85px}}
+
+.auth-tabs{display:flex;gap:8px;margin:12px 0 16px}.auth-tabs button{flex:1}
+.auth-label{display:block;color:#e8dadd;font-size:13px;margin:12px 0}
+.auth-label input{display:block;width:100%;padding:12px;margin-top:6px;border-radius:6px;background:#10090b;border:1px solid #59313a;color:white}
+#authSubmit{width:100%;margin-top:8px}
+.auth-message,.account-state{margin-top:14px;padding:11px;border-radius:7px;background:#10090b;color:var(--muted);font-size:12px;line-height:1.5}
+.account-state p{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">LUA <span>FLIX</span></div>
+  <nav><a href="#inicio">Início</a><a href="#filmes">Filmes</a><a href="#novelinhas">Novelinhas</a><a href="#series">Séries</a><a href="#promocao">Promoção</a><a href="#admin">Admin</a></nav>
+  <div class="actions"><input class="search" id="search" placeholder="Buscar título..." aria-label="Buscar títulos"><button class="btn secondary" onclick="openModal('account')">Entrar</button><button class="btn primary" onclick="openModal('plans')">Assinar</button></div>
+</header>
+
+<section class="hero" id="inicio">
+  <div class="hero-content">
+    <div class="eyebrow">Seu próximo favorito está aqui</div>
+    <h1>Histórias que<br>prendem você.</h1>
+    <p>Filmes, séries e novelinhas em um só lugar. Descubra novas histórias e monte sua própria lista de favoritos.</p>
+    <div class="hero-buttons"><button class="btn primary" onclick="document.querySelector('#catalogo').scrollIntoView()">Explorar catálogo</button><button class="btn secondary" onclick="openModal('plans')">Conhecer planos</button></div>
+  </div>
+</section>
+
+<main id="catalogo">
+  <section class="section" id="filmes"><div class="section-head"><h2>🎬 Filmes em destaque</h2><small>Catálogo demonstrativo</small></div><div class="cards" id="movieCards"></div></section>
+  <section class="section" id="novelinhas"><div class="section-head"><h2>❤️ Novelinhas</h2><small>Histórias para maratonar</small></div><div class="cards" id="dramaCards"></div></section>
+  <section class="section" id="series"><div class="section-head"><h2>📺 Séries</h2><small>Novos episódios em breve</small></div><div class="cards" id="seriesCards"></div></section>
+</main>
+
+<section class="section" id="promocao"><div class="section-head"><h2>🎁 Campanha especial Lua Flix</h2><small>Novidades para assinantes</small></div><div class="promo-box"><span class="pill">CAMPANHA EM PLANEJAMENTO</span><h2>Assine e participe!</h2><p>A proposta é realizar uma campanha promocional com sorteio de uma assinatura anual e uma trimestral entre clientes elegíveis.</p><p class="meta">Regras, período, critérios de participação e autorização legal serão divulgados antes do início. A campanha só será aberta após a confirmação das exigências legais aplicáveis.</p></div></section>
+
+<section class="section" id="admin" style="display:none">
+  <div class="section-head"><h2>⚙️ Painel administrativo</h2><small>Área de demonstração</small></div>
+  <div class="admin-wrap">
+    <div class="admin-top"><div><span class="pill">ACESSO DEMONSTRATIVO</span><h2>Gerenciar Lua Flix</h2><p>Cadastre títulos para visualizar como o catálogo será organizado.</p></div><div class="admin-stats"><div><b id="totalTitles">11</b><small>Títulos cadastrados</small></div><div><b>3</b><small>Planos configurados</small></div><div><b>0</b><small>Assinantes reais</small></div></div></div>
+    <div class="admin-grid">
+      <form id="addTitleForm" class="admin-form">
+        <h3>Adicionar conteúdo</h3>
+        <label>Nome do título<input id="newTitle" required maxlength="70" placeholder="Ex.: Uma nova história"></label>
+        <label>Categoria<select id="newType"><option>Filme</option><option>Novelinha</option><option>Série</option></select></label>
+        <label>Gênero / informação<input id="newGenre" required maxlength="60" placeholder="Ex.: Romance • 12 episódios"></label>
+        <label>URL da capa<input id="newImage" type="url" placeholder="https://..."></label>
+        <label>Sinopse<textarea id="newDesc" rows="3" maxlength="300" placeholder="Resumo do conteúdo"></textarea></label>
+        <button class="btn primary" type="submit">Adicionar ao catálogo</button>
+        <p class="admin-hint">Nesta demonstração, o cadastro fica apenas nesta página e não é salvo em um banco de dados.</p>
+      </form>
+      <div class="admin-list"><h3>Conteúdos cadastrados nesta sessão</h3><div id="adminTitles"></div></div>
+    </div>
+    <div class="admin-notice"><b>O que ainda será conectado:</b> login exclusivo da administradora, banco de dados persistente, armazenamento de capas e vídeos, gestão real de assinantes, histórico de pagamentos e integração segura com Pix/cartão. Não use esta demonstração para administrar dados reais.</div>
+  </div>
+</section>
+<footer>© 2026 Lua Flix. Todos os direitos reservados.<br>Esta é uma demonstração visual. Publique apenas conteúdos próprios, licenciados ou disponibilizados com autorização dos titulares. A assinatura e o acesso protegido ainda precisam ser conectados a um serviço de pagamentos e autenticação.</footer>
+
+
+<div class="modal" id="account"><div class="dialog"><button class="close" onclick="closeModal('account')">×</button><span class="pill">ÁREA DO CLIENTE</span><h2>Entre ou crie sua conta</h2>
+<div class="auth-tabs"><button class="btn primary" id="tabLogin" onclick="setAuthMode('login')">Entrar</button><button class="btn secondary" id="tabSignup" onclick="setAuthMode('signup')">Criar conta</button></div>
+<form id="authForm"><label class="auth-label">E-mail<input id="authEmail" type="email" required autocomplete="email" placeholder="seuemail@exemplo.com"></label><label class="auth-label">Senha<input id="authPassword" type="password" required minlength="8" autocomplete="current-password" placeholder="Mínimo de 8 caracteres"></label><button class="btn primary" id="authSubmit" type="submit">Entrar</button></form>
+<div id="authMessage" class="auth-message">Configure o serviço de autenticação seguindo o arquivo LEIA-ME.</div>
+<div id="accountState" class="account-state" hidden><p id="accountEmail"></p><p id="accountRole"></p><button class="btn secondary" onclick="logoutUser()">Sair da conta</button></div>
+</div></div>
+
+<div class="modal" id="plans"><div class="dialog"><button class="close" onclick="closeModal('plans')">×</button><span class="pill">LUA FLIX</span><h2>Escolha sua assinatura</h2><p>Escolha o período ideal. Os pagamentos serão ativados após a configuração segura do provedor.</p>
+<div class="plan-option"><strong>Mensal</strong><h2>R$ 9,90 <small>/ mês</small></h2><p>Acesso por 30 dias após a confirmação.</p><button class="btn primary" onclick="selectPlan('Mensal','R$ 9,90')">Escolher mensal</button></div>
+<div class="plan-option"><strong>Trimestral</strong><h2>R$ 22,00 <small>/ 3 meses</small></h2><p>Acesso por 90 dias após a confirmação.</p><button class="btn primary" onclick="selectPlan('Trimestral','R$ 22,00')">Escolher trimestral</button></div>
+<div class="plan-option"><strong>Anual</strong><h2>R$ 80,00 <small>/ 12 meses</small></h2><p>Acesso por 365 dias após a confirmação.</p><button class="btn primary" onclick="selectPlan('Anual','R$ 80,00')">Escolher anual</button></div>
+<p class="payment-note">Formas previstas: Pix e cartão. Esta versão ainda não recebe pagamentos nem libera acesso automaticamente.</p></div></div>
+<div class="modal" id="details"><div class="dialog"><button class="close" onclick="closeModal('details')">×</button><span class="pill">DETALHES</span><h2 id="detailTitle"></h2><p id="detailDesc"></p><p id="detailMeta"></p><button class="btn primary" onclick="alert('O player será conectado quando adicionarmos vídeos autorizados.')">Assistir</button> <button class="btn secondary" onclick="alert('Adicionado à sua lista nesta demonstração!')">♡ Minha lista</button></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
+// Conexão do projeto Supabase Lua Flix
+const SUPABASE_URL = 'https://cwtqujotbxnungcbwmtt.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_CFeJJHZCR2GIT5m36HGorw_UlV74g7h';
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+let authMode = 'login';
+function setAuthMode(mode) {
+  authMode = mode;
+  document.getElementById('tabLogin').className = mode === 'login' ? 'btn primary' : 'btn secondary';
+  document.getElementById('tabSignup').className = mode === 'signup' ? 'btn primary' : 'btn secondary';
+  document.getElementById('authSubmit').textContent = mode === 'login' ? 'Entrar' : 'Criar conta';
+  document.getElementById('authPassword').autocomplete = mode === 'login' ? 'current-password' : 'new-password';
+  document.getElementById('authMessage').textContent = mode === 'login' ? 'Entre com seu e-mail e senha.' : 'Crie sua conta com e-mail e uma senha de pelo menos 8 caracteres.';
+}
+function showAuthMessage(message) {
+  document.getElementById('authMessage').textContent = message;
+}
+async function refreshAccount() {
+  const { data: { session } } = await supabaseClient.auth.getSession();
+  const state = document.getElementById('accountState');
+  const form = document.getElementById('authForm');
+  const adminSection = document.getElementById('admin');
+  if (!session) {
+    state.hidden = true;
+    form.hidden = false;
+    adminSection.style.display = 'none';
+    return;
+  }
+  form.hidden = true;
+  state.hidden = false;
+  document.getElementById('accountEmail').textContent = 'Conectado: ' + session.user.email;
+  const { data: profile, error } = await supabaseClient
+    .from('profiles').select('role').eq('id', session.user.id).maybeSingle();
+  if (!error && profile && profile.role === 'admin') {
+    document.getElementById('accountRole').textContent = 'Perfil: administradora';
+    adminSection.style.display = 'block';
+  } else {
+    document.getElementById('accountRole').textContent = 'Perfil: cliente';
+    adminSection.style.display = 'none';
+  }
+}
+document.getElementById('authForm').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const email = document.getElementById('authEmail').value.trim();
+  const password = document.getElementById('authPassword').value;
+  const submit = document.getElementById('authSubmit');
+  submit.disabled = true;
+  showAuthMessage('Aguarde...');
+  try {
+    if (authMode === 'signup') {
+      const { data, error } = await supabaseClient.auth.signUp({ email, password });
+      if (error) throw error;
+      showAuthMessage(data.session
+        ? 'Conta criada! Você já está conectado.'
+        : 'Cadastro iniciado! Verifique seu e-mail para confirmar a conta.');
+    } else {
+      const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      showAuthMessage('Login realizado com sucesso!');
+    }
+    await refreshAccount();
+  } catch (error) {
+    showAuthMessage('Não foi possível concluir: ' + error.message);
+  } finally {
+    submit.disabled = false;
+  }
+});
+async function logoutUser() {
+  const { error } = await supabaseClient.auth.signOut();
+  if (error) showAuthMessage(error.message);
+  await refreshAccount();
+}
+supabaseClient.auth.onAuthStateChange(() => {
+  refreshAccount();
+});
+refreshAccount();
+
+</script>
+<script>
+const items=[
+ {title:'Aventura Sob as Estrelas',type:'Filme',genre:'Aventura • 2026',desc:'Uma jornada cheia de descobertas, desafios e reviravoltas.',img:'https://images.unsplash.com/photo-1478720568477-152d9b164e26?auto=format&fit=crop&w=600&q=80',section:'movieCards'},
+ {title:'Segredos da Meia-Noite',type:'Filme',genre:'Suspense • 2026',desc:'Uma cidade guarda segredos que ninguém deseja revelar.',img:'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=600&q=80',section:'movieCards'},
+ {title:'Além do Horizonte',type:'Filme',genre:'Drama • 2025',desc:'Duas vidas se cruzam em uma história de escolhas e esperança.',img:'https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=600&q=80',section:'movieCards'},
+ {title:'Última Conexão',type:'Filme',genre:'Romance • 2026',desc:'Uma mensagem inesperada muda o rumo de um grande amor.',img:'https://images.unsplash.com/photo-1516589218402-6d4c5c6f8f1b?auto=format&fit=crop&w=600&q=80',section:'movieCards'},
+ {title:'Código Vermelho',type:'Filme',genre:'Ação • 2025',desc:'Uma missão impossível coloca tudo em risco.',img:'https://images.unsplash.com/photo-1505685296765-3a2736de412f?auto=format&fit=crop&w=600&q=80',section:'movieCards'},
+ {title:'Meu Primeiro Amor',type:'Novelinha',genre:'Romance • 24 episódios',desc:'Um encontro inesperado transforma a rotina de duas pessoas.',img:'https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=600&q=80',section:'dramaCards'},
+ {title:'Contrato de Coração',type:'Novelinha',genre:'Romance • 18 episódios',desc:'Um acordo improvável se transforma em um sentimento verdadeiro.',img:'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=600&q=80',section:'dramaCards'},
+ {title:'Destino em Seul',type:'Novelinha',genre:'Drama asiático • 30 episódios',desc:'Entre sonhos e desencontros, o destino prepara surpresas.',img:'https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=600&q=80',section:'dramaCards'},
+ {title:'Amor em Outra Vida',type:'Novelinha',genre:'Fantasia • 20 episódios',desc:'Uma história sobre reencontros que desafiam o tempo.',img:'https://images.unsplash.com/photo-1490730141103-6cac27aaab94?auto=format&fit=crop&w=600&q=80',section:'dramaCards'},
+ {title:'Entre Nós',type:'Série',genre:'Drama • 1 temporada',desc:'Amizade, escolhas e segredos em uma nova fase da vida.',img:'https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=600&q=80',section:'seriesCards'},
+ {title:'Arquivo 09',type:'Série',genre:'Mistério • 1 temporada',desc:'Cada pista revela uma pergunta ainda maior.',img:'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=600&q=80',section:'seriesCards'}
+];
+function render(list=items){['movieCards','dramaCards','seriesCards'].forEach(id=>document.getElementById(id).innerHTML='');let counts={movieCards:0,dramaCards:0,seriesCards:0};list.forEach(item=>{let el=document.createElement('article');el.className='card';el.innerHTML=`<img class="poster" src="${item.img}" alt="" loading="lazy"><div class="card-info"><div class="card-title">${item.title}</div><div class="meta">${item.genre}</div></div>`;el.onclick=()=>showDetails(item);document.getElementById(item.section).appendChild(el);counts[item.section]++});Object.keys(counts).forEach(id=>{if(!counts[id])document.getElementById(id).innerHTML='<div class="empty">Nenhum título encontrado.</div>'})}
+function showDetails(item){document.getElementById('detailTitle').textContent=item.title;document.getElementById('detailDesc').textContent=item.desc;document.getElementById('detailMeta').textContent=item.type+' • '+item.genre;openModal('details')}
+function selectPlan(name,price){alert('Plano selecionado: '+name+' — '+price+'. O checkout Pix/cartão será conectado após configurarmos o provedor de pagamento.');}\nfunction openModal(id){document.getElementById(id).classList.add('show')}function closeModal(id){document.getElementById(id).classList.remove('show')}
+document.getElementById('search').addEventListener('input',e=>{let q=e.target.value.toLocaleLowerCase('pt-BR');render(items.filter(x=>(x.title+' '+x.genre+' '+x.type).toLocaleLowerCase('pt-BR').includes(q)))});
+render();
+
+let adminItems = [...items];
+function renderAdmin(){
+ const target=document.getElementById('adminTitles');
+ if(!target)return;
+ document.getElementById('totalTitles').textContent=adminItems.length;
+ target.innerHTML='';
+ if(!adminItems.length){target.innerHTML='<p class="admin-hint">Nenhum título cadastrado.</p>';return;}
+ adminItems.forEach((item,index)=>{
+  const row=document.createElement('div');row.className='admin-row';
+  const info=document.createElement('div');const strong=document.createElement('strong');strong.textContent=item.title;
+  const small=document.createElement('small');small.textContent=item.type+' • '+item.genre;
+  info.append(strong,small);
+  const remove=document.createElement('button');remove.type='button';remove.textContent='Remover';remove.addEventListener('click',()=>{adminItems.splice(index,1);renderAdmin();});
+  row.append(info,remove);target.append(row);
+ });
+}
+document.getElementById('addTitleForm').addEventListener('submit',function(event){
+ event.preventDefault();
+ const title=document.getElementById('newTitle').value.trim();
+ const type=document.getElementById('newType').value;
+ const genre=document.getElementById('newGenre').value.trim();
+ const imageUrl=document.getElementById('newImage').value.trim();
+ const desc=document.getElementById('newDesc').value.trim();
+ const section=type==='Filme'?'movieCards':(type==='Novelinha'?'dramaCards':'seriesCards');
+ adminItems.push({title,type,genre,desc,img:imageUrl||'https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=600&q=80',section});
+ items.push(adminItems[adminItems.length-1]);
+ render(adminItems);renderAdmin();this.reset();
+});
+renderAdmin();
+
+
+// Conexão do projeto Supabase Lua Flix
+const SUPABASE_URL = 'https://cwtqujotbxnungcbwmtt.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_CFeJJHZCR2GIT5m36HGorw_UlV74g7h';
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+let authMode = 'login';
+function setAuthMode(mode) {
+  authMode = mode;
+  document.getElementById('tabLogin').className = mode === 'login' ? 'btn primary' : 'btn secondary';
+  document.getElementById('tabSignup').className = mode === 'signup' ? 'btn primary' : 'btn secondary';
+  document.getElementById('authSubmit').textContent = mode === 'login' ? 'Entrar' : 'Criar conta';
+  document.getElementById('authPassword').autocomplete = mode === 'login' ? 'current-password' : 'new-password';
+  document.getElementById('authMessage').textContent = mode === 'login' ? 'Entre com seu e-mail e senha.' : 'Crie sua conta com e-mail e uma senha de pelo menos 8 caracteres.';
+}
+function showAuthMessage(message) {
+  document.getElementById('authMessage').textContent = message;
+}
+async function refreshAccount() {
+  const { data: { session } } = await supabaseClient.auth.getSession();
+  const state = document.getElementById('accountState');
+  const form = document.getElementById('authForm');
+  const adminSection = document.getElementById('admin');
+  if (!session) {
+    state.hidden = true;
+    form.hidden = false;
+    adminSection.style.display = 'none';
+    return;
+  }
+  form.hidden = true;
+  state.hidden = false;
+  document.getElementById('accountEmail').textContent = 'Conectado: ' + session.user.email;
+  const { data: profile, error } = await supabaseClient
+    .from('profiles').select('role').eq('id', session.user.id).maybeSingle();
+  if (!error && profile && profile.role === 'admin') {
+    document.getElementById('accountRole').textContent = 'Perfil: administradora';
+    adminSection.style.display = 'block';
+  } else {
+    document.getElementById('accountRole').textContent = 'Perfil: cliente';
+    adminSection.style.display = 'none';
+  }
+}
+document.getElementById('authForm').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const email = document.getElementById('authEmail').value.trim();
+  const password = document.getElementById('authPassword').value;
+  const submit = document.getElementById('authSubmit');
+  submit.disabled = true;
+  showAuthMessage('Aguarde...');
+  try {
+    if (authMode === 'signup') {
+      const { data, error } = await supabaseClient.auth.signUp({ email, password });
+      if (error) throw error;
+      showAuthMessage(data.session
+        ? 'Conta criada! Você já está conectado.'
+        : 'Cadastro iniciado! Verifique seu e-mail para confirmar a conta.');
+    } else {
+      const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      showAuthMessage('Login realizado com sucesso!');
+    }
+    await refreshAccount();
+  } catch (error) {
+    showAuthMessage('Não foi possível concluir: ' + error.message);
+  } finally {
+    submit.disabled = false;
+  }
+});
+async function logoutUser() {
+  const { error } = await supabaseClient.auth.signOut();
+  if (error) showAuthMessage(error.message);
+  await refreshAccount();
+}
+supabaseClient.auth.onAuthStateChange(() => {
+  refreshAccount();
+});
+refreshAccount();
+
+</script>
+</body></html>

@@ -1,0 +1,53 @@
+# LUA FLIX — versão 5: estrutura de login e cadastro
+
+## O que foi preparado
+- Botão Entrar na página.
+- Janela com opções Entrar e Criar conta.
+- Cadastro e login por e-mail e senha via Supabase Auth.
+- Criação automática de perfil `cliente`.
+- Leitura do perfil para identificar `admin`.
+- O painel administrativo fica oculto para clientes comuns na interface.
+- Arquivo `supabase_schema.sql` com tabela, trigger e políticas iniciais de segurança.
+
+## Ainda NÃO está conectado
+A autenticação real só funcionará depois de criar e configurar seu projeto Supabase. Este pacote não inclui contas prontas, senha, chaves ou banco de dados. A integração de pagamentos e o bloqueio real de vídeos por assinatura também ainda não estão implementados.
+
+## Configuração passo a passo
+
+### 1. Criar o projeto Supabase
+1. Entre em https://supabase.com e crie uma conta.
+2. Crie um projeto chamado `lua-flix`.
+3. Guarde a senha do banco em local seguro; não a coloque no site.
+4. No painel do projeto, abra SQL Editor.
+5. Abra o arquivo `supabase_schema.sql` deste pacote, copie todo o conteúdo e execute no SQL Editor.
+
+### 2. Configurar o site
+1. No Supabase, abra Project Settings → API (ou Connect).
+2. Copie a Project URL.
+3. Copie a chave pública `anon`/`publishable` (NUNCA a `service_role` ou secret).
+4. No `index.html`, procure:
+   `const SUPABASE_URL = 'https://cwtqujotbxnungcbwmtt.supabase.co';`
+   `const SUPABASE_ANON_KEY = 'COLE_AQUI_SUA_PUBLISHABLE_KEY';`
+5. Substitua os textos pelos valores copiados. Mantenha as aspas.
+6. Publique novamente no Netlify.
+
+### 3. Criar sua conta de administradora
+1. Abra o site publicado e clique em Entrar → Criar conta.
+2. Cadastre seu e-mail e uma senha forte com pelo menos 8 caracteres.
+3. Se o Supabase pedir confirmação, confirme pelo e-mail.
+4. No Supabase, abra Table Editor → `profiles` e confirme o seu e-mail.
+5. No SQL Editor, execute a instrução abaixo, substituindo pelo seu e-mail:
+   `update public.profiles set role = 'admin' where email = 'SEU_EMAIL_AQUI';`
+6. Saia e entre novamente no site. O painel aparecerá para a conta administradora.
+
+## Segurança e limites
+- Nunca compartilhe senha do Supabase, `service_role`, chaves secretas ou acesso da conta.
+- A chave pública anon/publishable pode ficar no front-end quando as políticas RLS estão corretamente configuradas.
+- O painel ainda é um protótipo: as ações de cadastrar/remover títulos ficam apenas na memória da página e não persistem no banco.
+- Ocultar o painel na interface não substitui autorização no servidor. Antes de guardar dados reais, implementar políticas RLS para cada tabela e operações administrativas no backend.
+- Para lançar assinaturas, será necessário integrar um provedor de pagamento, validar webhooks no servidor e controlar a validade da assinatura no banco.
+- Use apenas conteúdo próprio, licenciado ou autorizado.
+
+
+## Observação desta versão
+A Project URL já foi preenchida. Antes de publicar, substitua COLE_AQUI_SUA_PUBLISHABLE_KEY pela Publishable key do seu projeto. A chave pública é apropriada para o navegador; nunca use service_role ou secret key.
