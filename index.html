@@ -1,118 +1,518 @@
+
 <!doctype html>
 <html lang="pt-BR">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Lua Flix</title>
   <meta name="description" content="Lua Flix — filmes, séries e novelinhas.">
+
   <style>
-    :root{color-scheme:dark;--bg:#090909;--panel:#171717;--red:#e50914;--muted:#aaa;--line:#303030}
-    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font-family:Arial,Helvetica,sans-serif}
-    header{position:sticky;top:0;z-index:5;background:#090909ed;border-bottom:1px solid var(--line);padding:15px 5%;display:flex;align-items:center;justify-content:space-between;gap:12px}
-    .brand{font-size:25px;font-weight:900;color:var(--red);letter-spacing:1px}.wrap{max-width:1100px;margin:auto;padding:22px 5%}
-    .hero{min-height:230px;border-radius:14px;padding:28px;display:flex;flex-direction:column;justify-content:end;background:linear-gradient(90deg,#000e,#0005),url('https://images.unsplash.com/photo-1489599849927-2ee91c2a1b4f?auto=format&fit=crop&w=1400&q=80') center/cover;margin-bottom:25px}
-    h1{font-size:clamp(28px,6vw,44px);margin:0 0 10px}.muted{color:var(--muted)}button,.btn{background:var(--red);border:0;border-radius:7px;color:white;padding:11px 15px;font-weight:bold;cursor:pointer}button.secondary{background:#333}input,select,textarea{width:100%;background:#101010;color:white;border:1px solid #444;border-radius:7px;padding:12px;margin:6px 0 12px}textarea{min-height:90px;resize:vertical}.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;margin:18px 0}.hidden{display:none!important}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:14px}.item{background:var(--panel);border-radius:10px;overflow:hidden;border:1px solid var(--line)}.item img{width:100%;height:205px;object-fit:cover;background:#222}.item .info{padding:11px}.item h3{font-size:16px;margin:0 0 6px}.item p{font-size:13px;color:var(--muted);margin:5px 0}.item button{margin-top:8px;padding:8px 10px;font-size:12px}.tag{font-size:11px;color:#ff7379;text-transform:uppercase}.status{padding:10px;border-radius:7px;background:#252525;margin:10px 0}.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}.plan{background:#171717;border:1px solid #333;border-radius:10px;padding:18px}.price{font-size:25px;font-weight:bold;color:#ff525b}footer{text-align:center;color:#888;padding:30px 15px;font-size:12px}
-    @media(max-width:520px){header{padding:12px 4%}.brand{font-size:21px}.wrap{padding:17px 4%}.hero{min-height:190px}}
+    :root {
+      color-scheme: dark;
+      --bg: #090909;
+      --panel: #171717;
+      --red: #e50914;
+      --muted: #aaa;
+      --line: #303030;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: #fff;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: #090909ed;
+      border-bottom: 1px solid var(--line);
+      padding: 15px 5%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      font-size: 25px;
+      font-weight: 900;
+      color: var(--red);
+      letter-spacing: 1px;
+    }
+
+    .wrap { max-width: 1100px; margin: auto; padding: 22px 5%; }
+
+    .hero {
+      min-height: 230px;
+      border-radius: 14px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: end;
+      background: linear-gradient(90deg,#000e,#0005),url('https://images.unsplash.com/photo-1489599849927-2ee91c2a1b4f?auto=format&fit=crop&w=1400&q=80') center/cover;
+      margin-bottom: 25px;
+    }
+
+    h1 { font-size: clamp(28px,6vw,44px); margin: 0 0 10px; }
+    .muted { color: var(--muted); }
+
+    button,.btn {
+      background: var(--red);
+      border: 0;
+      border-radius: 7px;
+      color: white;
+      padding: 11px 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:disabled { opacity: .6; cursor: wait; }
+    button.secondary { background: #333; }
+
+    input,select,textarea {
+      width: 100%;
+      background: #101010;
+      color: white;
+      border: 1px solid #444;
+      border-radius: 7px;
+      padding: 12px;
+      margin: 6px 0 12px;
+    }
+
+    textarea { min-height: 90px; resize: vertical; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .row>* { flex: 1; }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 18px;
+      margin: 18px 0;
+    }
+
+    .hidden { display: none!important; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill,minmax(145px,1fr));
+      gap: 14px;
+    }
+
+    .item {
+      background: var(--panel);
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+    }
+
+    .item img {
+      width: 100%;
+      height: 205px;
+      object-fit: cover;
+      background: #222;
+    }
+
+    .item .info { padding: 11px; }
+    .item h3 { font-size: 16px; margin: 0 0 6px; }
+    .item p { font-size: 13px; color: var(--muted); margin: 5px 0; }
+    .item button { margin-top: 8px; padding: 8px 10px; font-size: 12px; }
+    .tag { font-size: 11px; color: #ff7379; text-transform: uppercase; }
+    .status { padding: 10px; border-radius: 7px; background: #252525; margin: 10px 0; }
+    .plans { display: grid; grid-template-columns: repeat(auto-fit,minmax(170px,1fr)); gap: 12px; }
+    .plan { background: #171717; border: 1px solid #333; border-radius: 10px; padding: 18px; }
+    .price { font-size: 25px; font-weight: bold; color: #ff525b; }
+    footer { text-align: center; color: #888; padding: 30px 15px; font-size: 12px; }
+
+    @media(max-width:520px) {
+      header { padding: 12px 4%; }
+      .brand { font-size: 21px; }
+      .wrap { padding: 17px 4%; }
+      .hero { min-height: 190px; }
+    }
   </style>
 </head>
+
 <body>
-<header><div class="brand">LUA FLIX</div><div class="row" style="flex:0 1 auto"><button class="secondary" id="accountBtn" onclick="showAuth()">Entrar</button><button class="secondary hidden" id="logoutBtn" onclick="logout()">Sair</button></div></header>
+
+<header>
+  <div class="brand">LUA FLIX</div>
+  <div class="row" style="flex:0 1 auto">
+    <button class="secondary" id="accountBtn" onclick="showAuth()">Entrar</button>
+    <button class="secondary hidden" id="logoutBtn" onclick="logout()">Sair</button>
+  </div>
+</header>
+
 <main class="wrap">
-  <section class="hero"><h1>Seu próximo favorito está aqui.</h1><p>Filmes, séries e novelinhas em um só lugar.</p></section>
-  <section id="authPanel" class="panel hidden"><h2>Minha conta</h2><p class="muted">Entre ou crie sua conta para continuar.</p><label>E-mail</label><input id="email" type="email" autocomplete="email" placeholder="seuemail@exemplo.com"><label>Senha</label><input id="password" type="password" autocomplete="current-password" placeholder="Sua senha"><div class="row"><button onclick="login()">Entrar</button><button class="secondary" onclick="signup()">Criar cadastro</button></div><div id="authMessage" class="status" aria-live="polite"></div></section>
-  <section id="welcome" class="panel"><h2>Bem-vinda(o) ao Lua Flix!</h2><p class="muted">Entre na sua conta para acessar os recursos disponíveis.</p><button onclick="showAuth()">Entrar / Cadastrar</button></section>
+
+  <section class="hero">
+    <h1>Seu próximo favorito está aqui.</h1>
+    <p>Filmes, séries e novelinhas em um só lugar.</p>
+  </section>
+
+  <section id="authPanel" class="panel hidden">
+    <h2>Minha conta</h2>
+    <p class="muted">Entre ou crie sua conta para continuar.</p>
+    <label>E-mail</label>
+    <input id="email" type="email" autocomplete="email" placeholder="seuemail@exemplo.com">
+    <label>Senha</label>
+    <input id="password" type="password" autocomplete="current-password" placeholder="Sua senha">
+    <div class="row">
+      <button onclick="login()">Entrar</button>
+      <button class="secondary" onclick="signup()">Criar cadastro</button>
+    </div>
+    <div id="authMessage" class="status" aria-live="polite"></div>
+  </section>
+
+  <section id="welcome" class="panel">
+    <h2>Bem-vinda(o) ao Lua Flix!</h2>
+    <p class="muted">Entre na sua conta para acessar os recursos disponíveis.</p>
+    <button onclick="showAuth()">Entrar / Cadastrar</button>
+  </section>
+
   <section id="memberArea" class="hidden">
-    <div class="panel"><h2>Catálogo</h2><p class="muted">Os títulos cadastrados pela administração aparecem abaixo.</p><input id="search" placeholder="Buscar título..." oninput="renderCatalog()"><div id="catalog" class="grid"></div><div id="catalogMessage" class="status">Carregando catálogo...</div></div>
-    <section id="adminPanel" class="panel hidden"><h2>Painel administrativo</h2><p class="muted">ADMINISTRADORA — cadastre títulos no catálogo permanente.</p>
-      <form id="addForm" onsubmit="addTitle(event)">
-        <label>Nome do título</label><input id="title" required maxlength="150" placeholder="Nome do filme, série ou novelinha">
-        <div class="row"><div><label>Categoria</label><select id="contentType"><option value="Filme">Filme</option><option value="Série">Série</option><option value="Novelinha">Novelinha</option></select></div><div><label>Gênero / informação</label><input id="genre" placeholder="Ação, romance, drama..."></div></div>
-        <label>URL da capa (imagem)</label><input id="imageUrl" type="url" placeholder="https://..."><label>Sinopse</label><textarea id="description" placeholder="Escreva uma breve sinopse"></textarea>
+    <div class="panel">
+      <h2>Catálogo</h2>
+      <p class="muted">Os títulos cadastrados pela administração aparecem abaixo.</p>
+      <input id="search" placeholder="Buscar título..." oninput="renderCatalog()">
+      <div id="catalog" class="grid"></div>
+      <div id="catalogMessage" class="status">Carregando catálogo...</div>
+    </div>
+
+    <section id="adminPanel" class="panel hidden">
+      <h2>Painel administrativo</h2>
+      <p class="muted">ADMINISTRADORA — cadastre títulos no catálogo permanente.</p>
+
+      <form id="addForm">
+        <label>Nome do título</label>
+        <input id="title" required maxlength="150" placeholder="Nome do filme, série ou novelinha">
+
+        <div class="row">
+          <div>
+            <label>Categoria</label>
+            <select id="contentType">
+              <option value="Filme">Filme</option>
+              <option value="Série">Série</option>
+              <option value="Novelinha">Novelinha</option>
+            </select>
+          </div>
+          <div>
+            <label>Gênero / informação</label>
+            <input id="genre" placeholder="Ação, romance, drama...">
+          </div>
+        </div>
+
+        <label>URL da capa (imagem)</label>
+        <input id="imageUrl" type="url" placeholder="https://...">
+
+        <label>Sinopse</label>
+        <textarea id="description" placeholder="Escreva uma breve sinopse"></textarea>
+
         <button type="submit">Adicionar ao catálogo</button>
-      </form><div id="adminMessage" class="status" aria-live="polite"></div>
+      </form>
+
+      <div id="adminMessage" class="status" aria-live="polite"></div>
     </section>
   </section>
-  <section class="panel"><h2>Planos Lua Flix</h2><div class="plans"><div class="plan"><h3>Mensal</h3><div class="price">R$ 9,90</div></div><div class="plan"><h3>Trimestral</h3><div class="price">R$ 22,00</div></div><div class="plan"><h3>Anual</h3><div class="price">R$ 80,00</div></div></div><p class="muted">Os valores são informativos. A contratação e a cobrança online ainda não estão integradas.</p></section>
-  <p class="muted">O Lua Flix deve disponibilizar somente conteúdos próprios, licenciados ou cuja exibição tenha sido autorizada. Esta versão ainda não transmite vídeos nem processa pagamentos.</p>
-</main><footer>© Lua Flix</footer>
+
+  <section class="panel">
+    <h2>Planos Lua Flix</h2>
+    <div class="plans">
+      <div class="plan">
+        <h3>Mensal</h3>
+        <div class="price">R$ 9,90</div>
+      </div>
+      <div class="plan">
+        <h3>Trimestral</h3>
+        <div class="price">R$ 22,00</div>
+      </div>
+      <div class="plan">
+        <h3>Anual</h3>
+        <div class="price">R$ 80,00</div>
+      </div>
+    </div>
+    <p class="muted">Os valores são informativos. A contratação e a cobrança online ainda não estão integradas.</p>
+  </section>
+
+  <p class="muted">
+    O Lua Flix deve disponibilizar somente conteúdos próprios,
+    licenciados ou cuja exibição tenha sido autorizada.
+    Esta versão ainda não transmite vídeos nem processa pagamentos.
+  </p>
+
+</main>
+
+<footer>© Lua Flix</footer>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
 'use strict';
+
 const SUPABASE_URL = 'https://cwtqujotbxnungcbwmtt.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_CFeJJHZCR2GIT5m36HGorw_UlV74g7h';
-const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_ANON_KEY
+);
+
 let currentUser = null;
 let isAdmin = false;
 let catalogItems = [];
+
 const $ = id => document.getElementById(id);
-function message(id,text){$(id).textContent=text;}
-function showAuth(){$('authPanel').classList.toggle('hidden');}
-async function login(){
- const email=$('email').value.trim(), password=$('password').value;
- if(!email||!password){message('authMessage','Informe e-mail e senha.');return;}
- const {error}=await supabaseClient.auth.signInWithPassword({email,password});
- message('authMessage',error?'Não foi possível entrar: '+error.message:'Login realizado.');
- if(!error) await refreshSession();
+
+function message(id,text) {
+  $(id).textContent = text;
 }
-async function signup(){
- const email=$('email').value.trim(), password=$('password').value;
- if(!email||!password){message('authMessage','Informe e-mail e senha.');return;}
- if(password.length<6){message('authMessage','A senha precisa ter pelo menos 6 caracteres.');return;}
- const {data,error}=await supabaseClient.auth.signUp({email,password});
- message('authMessage',error?'Não foi possível criar a conta: '+error.message:(data.session?'Cadastro realizado!':'Cadastro realizado. Confira seu e-mail para confirmar a conta.'));
- if(!error&&data.session) await refreshSession();
+
+function showAuth() {
+  $('authPanel').classList.toggle('hidden');
 }
-async function logout(){await supabaseClient.auth.signOut();await refreshSession();}
-async function refreshSession(){
- const {data:{session}}=await supabaseClient.auth.getSession();currentUser=session?.user||null;
- $('authPanel').classList.add('hidden');$('welcome').classList.toggle('hidden',!!currentUser);$('memberArea').classList.toggle('hidden',!currentUser);
- $('accountBtn').classList.toggle('hidden',!!currentUser);$('logoutBtn').classList.toggle('hidden',!currentUser);
- isAdmin=false;
- if(currentUser){
-  const {data,error}=await supabaseClient.from('profiles').select('role').eq('id',currentUser.id).maybeSingle();
-  if(!error&&data?.role==='admin') isAdmin=true;
- }
- $('adminPanel').classList.toggle('hidden',!isAdmin);
- if(currentUser) await loadCatalog();
+
+async function login() {
+  const email = $('email').value.trim();
+  const password = $('password').value;
+
+  if(!email || !password) {
+    message('authMessage','Informe e-mail e senha.');
+    return;
+  }
+
+  const {error} = await supabaseClient.auth.signInWithPassword({email,password});
+
+  message('authMessage',error ? 'Não foi possível entrar: '+error.message : 'Login realizado.');
+
+  if(!error) await refreshSession();
 }
-async function loadCatalog(){
- message('catalogMessage','Carregando catálogo...');
- const {data,error}=await supabaseClient.from('catalog_items').select('*').order('created_at',{ascending:false});
- if(error){catalogItems=[];renderCatalog();message('catalogMessage','Erro ao carregar catálogo: '+error.message);return;}
- catalogItems=data||[];renderCatalog();message('catalogMessage',catalogItems.length?'':'Ainda não há títulos cadastrados.');
+
+async function signup() {
+  const email = $('email').value.trim();
+  const password = $('password').value;
+
+  if(!email || !password) {
+    message('authMessage','Informe e-mail e senha.');
+    return;
+  }
+
+  if(password.length < 6) {
+    message('authMessage','A senha precisa ter pelo menos 6 caracteres.');
+    return;
+  }
+
+  const {data,error} = await supabaseClient.auth.signUp({email,password});
+
+  message(
+    'authMessage',
+    error
+      ? 'Não foi possível criar a conta: '+error.message
+      : (data.session ? 'Cadastro realizado!' : 'Cadastro realizado. Confira seu e-mail para confirmar a conta.')
+  );
+
+  if(!error && data.session) await refreshSession();
 }
-function renderCatalog(){
- const q=($('search')?.value||'').toLowerCase();const list=catalogItems.filter(x=>(x.title||'').toLowerCase().includes(q)||(x.genre||'').toLowerCase().includes(q));
- $('catalog').innerHTML='';
- list.forEach(item=>{
-  const card=document.createElement('article');card.className='item';
-  const img=document.createElement('img');img.src=item.image_url||'https://images.unsplash.com/photo-1489599849927-2ee91c2a1b4f?auto=format&fit=crop&w=500&q=80';img.alt='Capa de '+item.title;img.onerror=()=>{img.style.display='none';};
-  const info=document.createElement('div');info.className='info';
-  const tag=document.createElement('div');tag.className='tag';tag.textContent=item.content_type||'Título';
-  const title=document.createElement('h3');title.textContent=item.title;
-  const genre=document.createElement('p');genre.textContent=item.genre||'';
-  const desc=document.createElement('p');desc.textContent=item.description||'';
-  info.append(tag,title,genre,desc);
-  if(isAdmin){const del=document.createElement('button');del.className='secondary';del.textContent='Excluir';del.onclick=()=>deleteTitle(item.id);info.append(del);}
-  card.append(img,info);$('catalog').append(card);
- });
- if(!list.length&&catalogItems.length)message('catalogMessage','Nenhum título encontrado.');
+
+async function logout() {
+  await supabaseClient.auth.signOut();
+  await refreshSession();
 }
-async function addTitle(event){
- event.preventDefault();if(!isAdmin){message('adminMessage','Somente administradora pode cadastrar títulos.');return;}
- const title=$('title').value.trim();if(!title)return;
- message('adminMessage','Salvando...');
- const payload={title,content_type:$('contentType').value,genre:$('genre').value.trim(),image_url:$('imageUrl').value.trim()||null,description:$('description').value.trim()};
- const {error}=await supabaseClient.from('catalog_items').insert(payload);
- if(error){message('adminMessage','Erro ao salvar: '+error.message);return;}
- $('addForm').reset();message('adminMessage','Título salvo com sucesso!');await loadCatalog();
+
+async function refreshSession() {
+  const {data:{session}} = await supabaseClient.auth.getSession();
+
+  currentUser = session?.user || null;
+
+  $('authPanel').classList.add('hidden');
+  $('welcome').classList.toggle('hidden',!!currentUser);
+  $('memberArea').classList.toggle('hidden',!currentUser);
+  $('accountBtn').classList.toggle('hidden',!!currentUser);
+  $('logoutBtn').classList.toggle('hidden',!currentUser);
+
+  isAdmin = false;
+
+  if(currentUser) {
+    const {data,error} = await supabaseClient
+      .from('profiles')
+      .select('role')
+      .eq('id',currentUser.id)
+      .maybeSingle();
+
+    if(!error && data?.role === 'admin') {
+      isAdmin = true;
+    }
+  }
+
+  $('adminPanel').classList.toggle('hidden',!isAdmin);
+
+  if(currentUser) await loadCatalog();
 }
-async function deleteTitle(id){
- if(!isAdmin||!confirm('Tem certeza que deseja excluir este título?'))return;
- const {error}=await supabaseClient.from('catalog_items').delete().eq('id',id);
- if(error){message('catalogMessage','Erro ao excluir: '+error.message);return;}
- await loadCatalog();
+
+async function loadCatalog() {
+  message('catalogMessage','Carregando catálogo...');
+
+  const {data,error} = await supabaseClient
+    .from('catalog_items')
+    .select('*')
+    .order('created_at',{ascending:false});
+
+  if(error) {
+    catalogItems = [];
+    renderCatalog();
+    message('catalogMessage','Erro ao carregar catálogo: '+error.message);
+    return;
+  }
+
+  catalogItems = data || [];
+  renderCatalog();
+
+  message(
+    'catalogMessage',
+    catalogItems.length ? '' : 'Ainda não há títulos cadastrados.'
+  );
 }
-supabaseClient.auth.onAuthStateChange(()=>{setTimeout(refreshSession,0);});
+
+function renderCatalog() {
+  const q = ($('search')?.value || '').toLowerCase();
+
+  const list = catalogItems.filter(x =>
+    (x.title || '').toLowerCase().includes(q) ||
+    (x.genre || '').toLowerCase().includes(q)
+  );
+
+  $('catalog').innerHTML = '';
+
+  list.forEach(item => {
+    const card = document.createElement('article');
+    card.className = 'item';
+
+    const img = document.createElement('img');
+    img.src = item.image_url || 'https://images.unsplash.com/photo-1489599849927-2ee91c2a1b4f?auto=format&fit=crop&w=500&q=80';
+    img.alt = 'Capa de '+item.title;
+    img.onerror = () => { img.style.display = 'none'; };
+
+    const info = document.createElement('div');
+    info.className = 'info';
+
+    const tag = document.createElement('div');
+    tag.className = 'tag';
+    tag.textContent = item.content_type || 'Título';
+
+    const title = document.createElement('h3');
+    title.textContent = item.title;
+
+    const genre = document.createElement('p');
+    genre.textContent = item.genre || '';
+
+    const desc = document.createElement('p');
+    desc.textContent = item.description || '';
+
+    info.append(tag,title,genre,desc);
+
+    if(isAdmin) {
+      const del = document.createElement('button');
+      del.className = 'secondary';
+      del.textContent = 'Excluir';
+      del.onclick = () => deleteTitle(item.id);
+      info.append(del);
+    }
+
+    card.append(img,info);
+    $('catalog').append(card);
+  });
+
+  if(!list.length && catalogItems.length) {
+    message('catalogMessage','Nenhum título encontrado.');
+  }
+}
+
+async function addTitle(event) {
+  event.preventDefault();
+
+  if(!isAdmin) {
+    message('adminMessage','Somente administradora pode cadastrar títulos.');
+    return;
+  }
+
+  const title = $('title').value.trim();
+
+  if(!title) {
+    message('adminMessage','Digite o nome do título.');
+    $('title').focus();
+    return;
+  }
+
+  const submitButton = $('addForm').querySelector('button[type="submit"]');
+
+  submitButton.disabled = true;
+  message('adminMessage','Salvando título...');
+
+  try {
+    const payload = {
+      title,
+      content_type: $('contentType').value,
+      genre: $('genre').value.trim(),
+      image_url: $('imageUrl').value.trim() || null,
+      description: $('description').value.trim()
+    };
+
+    const {data,error} = await supabaseClient
+      .from('catalog_items')
+      .insert(payload)
+      .select('id,title')
+      .single();
+
+    if(error) throw error;
+
+    if(!data?.id) {
+      throw new Error('O banco não confirmou a gravação.');
+    }
+
+    $('addForm').reset();
+
+    message('adminMessage','Título salvo com sucesso!');
+    await loadCatalog();
+
+  } catch(error) {
+    message(
+      'adminMessage',
+      'Erro ao salvar: '+(error.message || 'Erro desconhecido.')
+    );
+  } finally {
+    submitButton.disabled = false;
+  }
+}
+
+async function deleteTitle(id) {
+  if(!isAdmin || !confirm('Tem certeza que deseja excluir este título?')) return;
+
+  const {error} = await supabaseClient
+    .from('catalog_items')
+    .delete()
+    .eq('id',id);
+
+  if(error) {
+    message('catalogMessage','Erro ao excluir: '+error.message);
+    return;
+  }
+
+  await loadCatalog();
+}
+
+// CORREÇÃO: o formulário agora chama a função pelo evento submit.
+$('addForm').addEventListener('submit',addTitle);
+
+supabaseClient.auth.onAuthStateChange(() => {
+  setTimeout(refreshSession,0);
+});
+
 refreshSession();
+
 </script>
-</body></html>
+</body>
+</html>
